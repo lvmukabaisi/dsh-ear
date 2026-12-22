@@ -1,0 +1,37 @@
+# dsh-ear .gitignore —— 大文件、原始素材、产物不进仓库
+# 仓库只放：代码（plugin/ prototype/*.py）、文档（docs/ README 等）
+
+# 音频/视频素材与分离产物（≈ 8 GB）
+新歌/
+blind/
+plugin-out/
+prototype/out_*/
+prototype/out_*
+prototype/in_*/
+*.wav
+*.m4a
+*.mp3
+*.flac
+*.mp4
+*.avi
+*.mkv
+*.webm
+
+# 图（目前只有跑出来的谱图/张力图，都在 out_* 里）
+*.png
+*.jpg
+*.jpeg
+
+# 临时调试脚本（2026-12-22 挪进来的）
+prototype/_scratch/
+
+# 运行期
+node_modules/
+.hf-cache*/
+models/
+_data/
+__pycache__/
+*.pyc
+*.log
+.DS_Store
+Thumbs.db
