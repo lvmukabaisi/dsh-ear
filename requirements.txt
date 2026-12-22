@@ -1,0 +1,13 @@
+# dsh-ear 测量脚本的 python 依赖（测试环境：Windows，python 3.11 venv）
+# 装：python -m pip install -r requirements.txt
+librosa
+numpy
+scipy
+soundfile
+matplotlib
+praat-parselmouth
+
+# 分离（可选，GPU）——不在 requirements 里，见 docs/怎么续-交接.md：
+#   torch (CUDA)、demucs、openunmix、beartype、ml-collections、rotary-embedding-torch、
+#   einx、torch-einops-utils、torchcrepe、resampy、PoPE-pytorch
+#   模型：MSST PolarFormer（bs_roformer）、htdemucs.th、htdemucs_6s.th、drumsep

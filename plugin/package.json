@@ -1,0 +1,17 @@
+{
+  "name": "dsh-ear",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "index.js",
+  "description": "一只耳朵（dsh-ear）：把声音量成可读的数 + 听感卡——拆轨、音符/张力/逐音音高、和声/节奏/句法、结构/色彩/程度、时间轴卡片（15 个工具）",
+  "keywords": ["dsh", "dsh-plugin", "dsh-ear", "music", "audio"],
+  "files": ["index.js", "cordis.patch.yml", "locale/*.json", "docs", "icon.svg"],
+  "engines": { "node": ">=20", "dsh": ">=0.2.0 <0.3.0-0" },
+  "exports": {
+    ".": "./index.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "dsh": { "bundle": { "patch": "./cordis.patch.yml" } }
+}

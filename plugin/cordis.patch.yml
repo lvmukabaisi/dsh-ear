@@ -1,0 +1,29 @@
+# dsh-ear 的装配层：一条 insert，挂进 profile 的树。
+# ⚠️ 下面这些路径是**这台机器**的（2026-12-22 从 index.js 的 DEFAULTS 挪到这里）。
+#    换机器：改 python / prototypeDir / outRoot / numbaCache 和 sep 那段。
+#    （不给也会退：python='python'、prototypeDir=<包>\..\prototype、outRoot=<包>\..\plugin-out；
+#      sep 不给 → ear_split 会告诉你缺什么。）
+- insert:
+    - id: dsh-ear
+      name: dsh-ear
+      config:
+        python: 'E:\dsh插件\_声音实验\voxcpm\.venv\Scripts\python.exe'
+        prototypeDir: 'E:\dsh插件\dsh-ear\prototype'
+        outRoot: 'E:\dsh插件\dsh-ear\plugin-out'
+        numbaCache: 'E:\dsh插件\_声音实验\_num_cache'
+        ffmpeg: 'ffmpeg'
+        sep:
+          polarformerScript: 'E:\dsh插件\_声音平台调研\dsh-singinglab\package\engine\msst\inference.py'
+          polarformerDir: 'E:\dsh插件\_声音平台调研\dsh-singinglab\package\engine\msst'
+          polarformerYaml: 'E:\dsh插件\_声音实验\sep\models\model_bs_polarformer_float16.yaml'
+          polarformerCkpt: 'E:\dsh插件\_声音实验\sep\models\model_bs_polarformer_float16.ckpt'
+          htdemucsScript: 'E:\dsh插件\_声音实验\sep\Music-Source-Separation-Training-main\inference.py'
+          htdemucsDir: 'E:\dsh插件\_声音实验\sep\Music-Source-Separation-Training-main'
+          htdemucsCfg4: 'configs/config_musdb18_htdemucs.yaml'
+          htdemucsCfg6: 'configs/config_htdemucs_6stems.yaml'
+          htdemucsCkpt: 'E:\dsh插件\_声音实验\sep\models\htdemucs.th'
+          htdemucs6Ckpt: 'E:\dsh插件\_声音实验\sep\models\htdemucs_6s.th'
+          stringsScript: 'E:\dsh插件\_声音实验\sep\Music-Source-Separation-Training-main\inference.py'
+          stringsDir: 'E:\dsh插件\_声音实验\sep\Music-Source-Separation-Training-main'
+          stringsYaml: 'E:\dsh插件\_声音实验\sep\models\bowedstrings\gilliaan_bsroformer_bowedstrings_v2.yaml'
+          stringsCkpt: 'E:\dsh插件\_声音实验\sep\models\bowedstrings\gilliaan_bsroformer_bowedstrings_v2.ckpt'

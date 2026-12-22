@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "deepseek-白麒麟之耳 (dsh-ear)",
+    "description": "An ear for AI: one ear_analyze runs stem split → measures notes/harmony/rhythm/colour/syntax → listen card (15 tools).",
+    "detail": "docs/DETAIL.md"
+  }
+}

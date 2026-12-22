@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="#1f2a44"/>
+  <!-- ear outline -->
+  <path d="M22 46c0 5 4 8 9 8 6 0 10-4 10-10 0-4-2-6-4-8-2-2-3-4-3-7 0-5 4-8 9-8 6 0 10 4 10 10" fill="none" stroke="#f2c14e" stroke-width="4" stroke-linecap="round"/>
+  <path d="M33 48c-2 2-4 3-6 2-3-1-4-4-4-7 0-6 3-9 8-12" fill="none" stroke="#f2c14e" stroke-width="3.5" stroke-linecap="round"/>
+  <!-- sound waves on the left -->
+  <path d="M13 22c-3 4-3 16 0 20" fill="none" stroke="#7fd1e0" stroke-width="3" stroke-linecap="round" opacity="0.9"/>
+  <path d="M8 26c-2 3-2 9 0 12" fill="none" stroke="#7fd1e0" stroke-width="3" stroke-linecap="round" opacity="0.6"/>
+</svg>
