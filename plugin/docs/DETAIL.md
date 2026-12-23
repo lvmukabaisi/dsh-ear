@@ -1,6 +1,6 @@
 # deepseek-白麒麟之耳（dsh-ear）
 
-把声音量成**可读的数**、再汇成**听感卡**的 15 个工具（Host-only，无界面）。它是 `E:\dsh插件\dsh-ear` 项目的「收口」：
+把声音量成**可读的数**、再汇成**听感卡**的 16 个工具（Host-only，无界面）。它是 `E:\dsh插件\dsh-ear` 项目的「收口」：
 原型脚本（`prototype\`）里跑通的测量，包成工具直接给智能体用。
 **乐器只分「哪一轨在响」（人声/鼓/贝斯/铺底/钢琴/吉他/弦乐），不做乐器名识别**（2026-12-22 21:32 洪森定）。
 
@@ -8,8 +8,9 @@
 
 | 工具 | 给什么 | 回什么 | 耗时 |
 |---|---|---|---|
-| `ear_analyze` | 音频/视频（+name/outdir/strings/jobs） | **一站到底**：ffmpeg 抽音轨 → htdemucs6s（+可选 strings）→ 并行全量 → 读稿 + **听感卡** + 产物目录 | letmego 252s：拆 67s + strings 114s；「量」约 20–25s（2026-12-22 21:32 撤 AST 后） |
-| `ear_listen` | outdir（+label/stems） | **听感卡**：前三层（初听/骨架/过程）+ 关键点 + 怎么读 + 【留给你】；不出结论 | 秒级 |
+| `ear_analyze` | 音频/视频（+name/outdir/strings/jobs） | **一站到底**：ffmpeg 抽音轨 → htdemucs6s（+可选 strings）→ 并行全量（含 38 响度）→ 读稿 + **听感卡** + 产物目录 | letmego 252s：拆 67s + strings 114s；「量」约 20–25s（2026-12-22 21:32 撤 AST 后） |
+| `ear_probe` | 音频/视频（+name/outdir） | **快速探针**：不拆轨、不用 GPU——响度（EBU R128）/ 明暗 / 起音密度 / BPM（单估计）/ 调性与和声框架；没有分轨就没有谁在响/音符/旋律/句法/鼓骨架/听感卡 | 30s 片段 ~9s；2 分钟歌约 20–30s |
+| `ear_listen` | outdir（+label/stems） | **听感卡**：前三层（初听/骨架/过程）+ 关键点 + 怎么读 + 【口径 / 不确定】+ 【留给你】；不出结论 | 秒级 |
 | `ear_split` | wav（+name/six/strings/polar/four） | 拆轨（GPU，串行）：默认 htdemucs6s → vocals/drums/bass/other/piano/guitar；strings=true 加弦乐轨 | 124s 歌 1–2 分钟（看 GPU 忙不忙） |
 | `ear_notes` | 人声 wav（建议用 htdemucs 人声轨） | 音符数/中位时长/p5–p95/音域；张力 v1 均值+峰；逐音音高偏移 | 30s 片段 ~8s；整首 ~40s（并行时） |
 | `ear_structure` | 分轨目录 + mix（可选 `strings`） | 每 5 秒各轨 dB 表；最响窗口；人声在唱/空段（CSV 路径） | 10–30 秒 |
@@ -48,5 +49,6 @@
 - 「色彩」是通感词的代理量（亮度/高频/噪声性/密度/件数），不等同于「缤纷」。
 - 纯音乐没有可用人声时，`ear_analyze` 会把主奏轨（piano/guitar/strings/other）当 lead 量音符/音高：
   钢琴多声部用单声部 pyin，**只当参考**（读稿里会标警告）。
-- 鼓骨架的拍手/军鼓频带粗（和踩镲会混），别当铁证；BPM 两处估计可差 1–4（卡里写中值）。
+- 鼓骨架的拍手/军鼓频带粗（和踩镲会混），别当铁证；BPM 两处估计可差 1–4（卡里写中值、并给候选；差 >1.3 倍时口径里点「拍速有歧义」）。
+- **响度**（2026-12-23）：整首 EBU R128（LUFS / LRA / 真峰值 / 短时最大）+ 波形（rms / crest / 削波 / 立体声相关 / side-mid）；没有逐段响度；ffmpeg 不在时那一行没有。听感卡末尾的【口径 / 不确定】是固定清单。
 - 默认路径是这台机器的；换机器要在 `cordis.patch.yml` 的 config 里改 python / prototypeDir / outRoot / sep。

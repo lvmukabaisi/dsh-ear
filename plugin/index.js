@@ -1,7 +1,9 @@
 /**
  * dsh-ear —— 一只耳朵
- * 把 dsh-ear\prototype 里已经跑通的测量，包成 14 个 Host 工具：
+ * 把 dsh-ear\prototype 里已经跑通的测量，包成 16 个 Host 工具：
  *   ear_analyze   总入口：抽音轨 → 拆轨 → 并行量 → 听感卡
+ *   ear_probe     快速探针：不拆轨、不用 GPU（响度 / 明暗 / 速度 / 调与和声）
+ *   ear_listen    听感卡（单独重生成）
  *   ear_split / ear_notes / ear_structure / ear_color / ear_degree / ear_card /
  *   ear_chord / ear_harmony / ear_rhythm / ear_articulation / ear_timbre /
  *   ear_motif / ear_skeleton      （逐个重跑某一项）
@@ -728,6 +730,45 @@ export function apply(ctx, rawConfig) {
       let out = fs.existsSync(p) ? fs.readFileSync(p, 'utf8') : (r.out || '')
       if (out.length > 6000) out = out.slice(0, 6000) + '\n…（截断）'
       return { text: out }
+    },
+  }))
+
+  // ---- 2026-12-23 取长补短：快速探针（不拆轨、不用 GPU）----
+  ctx.effect(() => ctx.tools.register({
+    name: 'ear_probe',
+    description: '快速探针（不拆轨、不用 GPU，约 20–30 秒）：只看响度（EBU R128）/ 明暗 / 起音密度 / BPM（单估计器）/ 调性与和声框架。没有「谁在响 / 音符 / 旋律 / 句法 / 鼓骨架 / 听感卡」——要全套用 ear_analyze（2.4–2.7 分钟）。',
+    parameters: {
+      type: 'object',
+      properties: {
+        wav: { type: 'string', description: '音频或视频文件（非 wav 先 ffmpeg 抽音轨）' },
+        name: { type: 'string', description: '输出名（默认取文件名）' },
+        outdir: { type: 'string', description: '产物目录（可选）' },
+      },
+      required: ['wav'],
+      additionalProperties: false,
+    },
+    output: TEXT_OUT,
+    execute: async (args) => {
+      const src = path.resolve(String(args.wav))
+      if (!fs.existsSync(src)) return { text: `找不到文件：${src}` }
+      const base = String(args.name || path.basename(src, path.extname(src))).replace(/[^\p{L}\p{N}._-]/gu, '_') || 'song'
+      const outdir = getOutdir(args.outdir, base)
+      await fsp.mkdir(outdir, { recursive: true })
+      let wav = src
+      if (path.extname(src).toLowerCase() !== '.wav') {
+        wav = path.join(outdir, base + '.audio.wav')
+        if (!fs.existsSync(wav)) {
+          const r = await runCmd(cfg.ffmpeg, ['-y', '-i', src, '-vn', '-ac', '2', '-ar', '44100', wav])
+          if (r.code !== 0 || !fs.existsSync(wav)) return { text: `ffmpeg 抽音轨失败（exit ${r.code}）\n${String(r.err || '').slice(-600)}` }
+        }
+      }
+      const t = Date.now()
+      const r = await runPy(cfg, '39_quick_probe.py', [wav, outdir, '--label', base, '--ffmpeg', String(cfg.ffmpeg || 'ffmpeg')])
+      if (r.code !== 0) return { text: toolError('快速探针', r) }
+      const p = path.join(outdir, `quick_${base}.txt`)
+      let out = fs.existsSync(p) ? fs.readFileSync(p, 'utf8') : (r.out || '')
+      if (out.length > 8000) out = out.slice(0, 8000) + '\n…（截断）'
+      return { text: `dsh-ear · 快速探针完成（${base}；${((Date.now() - t) / 1000).toFixed(0)}s）\n` + out }
     },
   }))
 

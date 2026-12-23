@@ -3,9 +3,10 @@
 > 给「只有字、没有耳朵」的 AI 造一套**能读的听感**
 > 起于 2026-12-21 深夜 · 发起：**洪森** · 实现：**白麒麟**（DeepSeek Harness agent）
 > **名字**：`deepseek-白麒麟之耳`（洪森 2026-12-22 18:54 定；内部代号 `dsh-ear`）
-> **现状：研究阶段（v0.1）** —— 一套测量管线（python）+ 一个 DSH Host 插件（15 个工具）；
+> **现状：研究阶段（v0.1）** —— 一套测量管线（python）+ 一个 DSH Host 插件（16 个工具）；
 > 用五位「专业耳朵」（B 站钢琴奶奶-尹松）的视频做过对照。
-> **速度（2026-12-22 晚）**：2 分钟的歌，一条 `ear_analyze` ≈ **2.4–2.6 分钟**（含弦乐轨；21:32 撤 AST 后）/ **≈1.5 分钟**（不跑弦乐）；「量」从串行 94s → 并行 45s → 撤 AST 后约 20–25s。letmego 252s 实测 67s + 114s + 54s（含 AST）。
+> 2026-12-23 起：加了**响度**（EBU R128）、听感卡的【口径 / 不确定】、**快速探针** `ear_probe`（不拆轨 ~20–30s）、构造值自检。
+> **速度（2026-12-22 晚）**：2 分钟的歌，一条 `ear_analyze` ≈ **2.4–2.7 分钟**（含弦乐轨 + 弦乐闸 20s）/ **≈1.7 分钟**（闸门判「没弦乐」）。「量」从串行 94s → 并行 45s → **32s**（`03_notes_v2.py` 的 pyin 切 4 段并行；letmego 252s 实测：拆 67s + strings 114s + 量 32s）。
 
 ## 最终判据（洪森原话，2026-12-21 23:29）
 
@@ -34,12 +35,13 @@
 > ⚠️ 8GB 显存：**分离一次只能跑一个模型**（htdemucs6s 和 strings 不能同时跑——实测顶满显存+内存、还慢 3 倍）。
 > `ear_split` 默认只跑 htdemucs6s；`strings=true` 才加弦乐轨；PolarFormer / 4 轨按需才跑。
 
-## 15 个插件工具（DSH Host 插件）
+## 16 个插件工具（DSH Host 插件）
 
 | 工具 | 给什么 | 回什么 |
 |---|---|---|
 | `ear_analyze` | 音频/视频 + 可选 outdir/jobs/strings | **一站到底**：ffmpeg 抽音轨 → htdemucs6s（+strings）→ 并行全量 → 读稿 + **听感卡** + 产物目录 |
-| `ear_listen` | 分析目录（+label/stems） | **听感卡**：前三层（初听/骨架/过程）+ 关键点 + 怎么读 + 【留给你】；不出结论 |
+| `ear_probe` | 音频/视频 + 可选 name/outdir | **快速探针**（不拆轨、不用 GPU，约 20–30 秒）：响度（EBU R128）/ 明暗 / 起音密度 / BPM（单估计）/ 调性与和声框架；没有谁在响/音符/旋律/句法/鼓骨架/听感卡 |
+| `ear_listen` | 分析目录（+label/stems） | **听感卡**：前三层（初听/骨架/过程）+ 关键点 + 怎么读 + 【口径 / 不确定】+ 【留给你】；不出结论 |
 | `ear_split` | wav（+name/six/strings/polar/four） | 拆轨（GPU，串行）：默认 htdemucs6s = vocals/drums/bass/other/piano/guitar；strings=true 加弦乐轨 |
 | `ear_notes` | 人声 wav | 音符数/中位/p5–p95/音域；张力 v1 均值+峰；Praat 逐音音高偏移 |
 | `ear_structure` | 分轨目录 + mix | 每 5 秒各轨 dB 表、最响窗口、人声在唱/空段 |
@@ -89,13 +91,14 @@ config 在 `plugin/cordis.patch.yml`：`python`（venv 解释器）、`prototype
 - **清唱/纯人声**（2026-12-22 22:05 补）：只有 vocals 够响时按清唱读——不和声/调性、不节奏/鼓骨架（听感卡写【清唱】、速度不给数）；旋律/句法/连断/张力/音色照量。纯器乐走 lead=主奏轨。
 - **版本要对齐**：PV 版 vs 音源新版歌词不同（宝船）；关键句用高清帧核字幕（ASR 会错）。
 - 8GB 显存能跑（**一次一个模型，别并跑**）；drumsep 只能 ≤45–60s 段；htdemucs 要立体声。
+- **响度**（2026-12-23）：整首 EBU R128（LUFS / LRA / 真峰值 / 短时最大）+ 波形（rms / crest / 削波 / 立体声）；**没有逐段响度**（看段用 15 秒时间轴的 mix dB）；ffmpeg 不在时那一行没有。听感卡末尾有【口径 / 不确定】固定清单。
 
 ## 目录
 
 | 目录 / 文件 | 内容 |
 |---|---|
-| `plugin/` | **DSH Host 插件**（dsh-ear，15 个工具）——可以单独拿走用 |
-| `prototype/` | 测量脚本（01–36；含 `36_listen_card.py`、`31_analyze_all.py`、`_new_song.py`）+ 试错记录（01–30） |
+| `plugin/` | **DSH Host 插件**（dsh-ear，16 个工具）——可以单独拿走用 |
+| `prototype/` | 测量脚本（01–39；含 `36_listen_card.py`、`31_analyze_all.py`、`38_loudness_probe.py`、`39_quick_probe.py`、`_new_song.py`、`_selftest_audio.py`）+ 试错记录（01–30） |
 | `docs/` | 调研、声乐笔记、阶段总结 1–2、听后感 01–11、对比 01–07、补验 01–02、色彩、程度、修、**新量 01–11**、**读法-02/03**、**流程-00（全套流程）**、**流程-01**、**骨架卡-01**、**重读-01/02/03**、插件说明、**听歌SOP**、开源说明、提速与乐器、中文乐器-CTIS |
 | `新歌/` | 五支歌的原始音频与产物（**不进 git**，见 .gitignore） |
 | `blind/` | 早期盲测（不进 git） |
@@ -105,8 +108,19 @@ config 在 `plugin/cordis.patch.yml`：`python`（venv 解释器）、`prototype
 
 **待定**（建议 MIT，待洪森拍）。详见 `docs/开源说明.md`。
 
+## 同类（先看过的；不是抄，是取长补短）
+
+2026-12-23 把 GitHub 上同类的「听」插件 README 看了一遍（25 个），记在 **`docs/生态调研-20261223.md`**。
+最相关的几个：`OkiNamura/dsh-music-ear`（LUFS/LRA/真峰值/crest/削波/立体声 + quick 模式）、
+`CixiSVesper/dsh-soundtry`（BPM 三态、和弦「根音可信/品质不可信」、调内和弦库）、
+`Destinhue/dsh-better-ears`（audio_probe、EBU R128、声明的边界）、`vlln/dsh-listen`（证据信封：量了什么/不知道什么）、
+`FlyingCharon/dsh-hear`（测量核对模型印象）、`futureChanger53/dsh-ears-prosody`（构造值自检）、
+`MukiyoU/dsh-music-analyze`（BPM 候选 + 依据）。这轮用上的：**响度（EBU R128）、口径 / 不确定、BPM 候选、
+调性置信、快速探针 `ear_probe`、构造值自检**。
+
 ## 致谢
 
 - 专业耳朵：B 站 **钢琴奶奶-尹松**（国家一级演奏员）——她的点评视频是这套东西的参考答案。
 - 分离模型：MSST（PolarFormer / Music-Source-Separation-Training）、htdemucs（Demucs）、bowed strings v2（gilliaan）。
 - 工具：librosa、numpy、scipy、soundfile、parselmouth、transformers/torch。
+- 同类插件（参考他们的量法与边界）：见上。

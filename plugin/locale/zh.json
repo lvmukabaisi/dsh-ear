@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "deepseek-白麒麟之耳（dsh-ear）",
-    "description": "给 AI 的耳朵：一条 ear_analyze 走完拆轨→量音符/和声/节奏/色彩/句法→听感卡（15 个工具）。",
+    "description": "给 AI 的耳朵：一条 ear_analyze 走完拆轨→量音符/和声/节奏/色彩/句法/响度→听感卡；ear_probe 快速探针（不拆轨）（16 个工具）。",
     "detail": "docs/DETAIL.md"
   }
 }
