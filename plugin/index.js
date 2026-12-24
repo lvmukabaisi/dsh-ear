@@ -9,7 +9,7 @@
  *   ear_motif / ear_skeleton      （逐个重跑某一项）
  * 只做测量、不做判断；返回摘要 + 产物路径（原始 json/csv 留在 outdir 里）。
  * 走的是本机 python（venv）里已有的 librosa/parselmouth——不装新依赖。
- * ⚠️ 2026-12-22 21:32 洪森：乐器只分清「哪一轨在响（人声/鼓/贝斯/其它）」，不做乐器名识别——
+ * ⚠️ 2026-12-22 21:32：乐器只分清「哪一轨在响（人声/鼓/贝斯/其它）」，不做乐器名识别——
  *    AST/AudioSet 的 ear_instruments 已撤（省时省内存）；prototype\30_instruments.py 留作实验记录。
  */
 import fs from 'node:fs'
@@ -703,7 +703,7 @@ export function apply(ctx, rawConfig) {
     },
   }))
 
-  // ---- 2026-12-22 21:05 洪森定：听感卡（前三层 + 关键点 + 怎么读 + 留给你；不出结论） ----
+  // ---- 2026-12-22 21:05 定：听感卡（前三层 + 关键点 + 怎么读 + 留给你；不出结论） ----
   ctx.effect(() => ctx.tools.register({
     name: 'ear_listen',
     description: '听感卡：吃一个分析目录（outdir）→ 前三层（初听 / 骨架 / 过程）+ 关键点 + 怎么读 + 【留给你】。只写量出来的和常见参照，不出结论（命名、意义、记忆留给读卡的人）。ear_analyze 末尾会自动附卡；这个是单独重生成。',

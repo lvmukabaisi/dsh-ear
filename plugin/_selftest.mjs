@@ -84,7 +84,7 @@ await call('ear_skeleton', {
   color: path.join(NEW, 'out_color', 'color_yab.json'),
 })
 
-// 2026-12-22 21:05 洪森定：听感卡（ear_analyze 末尾会自动附卡；这个是单独重生成）
+// 2026-12-22 21:05 定：听感卡（ear_analyze 末尾会自动附卡；这个是单独重生成）
 await call('ear_listen', {
   outdir: path.join(NEW, 'out_yab'),
   stems: path.join(NEW, 'sep', 'htdemucs6s', 'yab'),
@@ -93,7 +93,7 @@ await call('ear_listen', {
 // 2026-12-23 取长补短：快速探针（不拆轨、不用 GPU）
 await call('ear_probe', { wav: CLIP, name: 'testclip_probe', outdir: path.join(OUT, '_test_probe') })
 
-// 2026-12-22 21:32：乐器识别（ear_instruments，AST/AudioSet）已按洪森的话撤掉。
+// 2026-12-22 21:32：乐器识别（ear_instruments，AST/AudioSet）已撤掉。
 // 重的：ear_analyze / ear_split 会开 GPU 分离（一次一个）。要跑就 EAR_SELFTEST_HEAVY=1
 if (process.env.EAR_SELFTEST_HEAVY === '1') {
   await call('ear_analyze', {

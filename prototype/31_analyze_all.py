@@ -11,7 +11,7 @@
   串行 94s。这里按依赖关系并行跑（默认 6 路），依赖：notes → tension/praat/motif/phrase；
   chord → harmony；tension+color → degree；全部 → card。16 核机器上墙钟≈最慢的一步。
 
-⚠️ 2026-12-22 21:32 洪森：不做乐器名识别（AST/AudioSet 已撤，省时省内存）。
+⚠️ 2026-12-22 21:32：不做乐器名识别（AST/AudioSet 已撤，省时省内存）。
    乐器只到「哪一轨在响」——vocals/drums/bass/other/piano/guitar/strings。
 
 用法:
@@ -385,7 +385,7 @@ def main():
     print("\n" + summary, flush=True)
     bad = [k for k, v in results.items() if v["code"] != 0]
 
-    # 听感卡（前三层；不出结论）—— 2026-12-22 21:05 洪森定
+    # 听感卡（前三层；不出结论）—— 2026-12-22 21:05 定
     lc = subprocess.run([PY, "-u", os.path.join(HERE, "36_listen_card.py"), outdir,
                          "--label", label, "--stems", stems_dir],
                         cwd=HERE, env=env, capture_output=True, text=True,

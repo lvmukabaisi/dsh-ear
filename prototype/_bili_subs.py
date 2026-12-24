@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""_bili_subs.py · 拉 B 站字幕（**优先于语音识别**；洪森 18:50：不要去语音转文字，直接扒原字幕）
+"""_bili_subs.py · 拉 B 站字幕（**优先于语音识别**；18:50：不要去语音转文字，直接扒原字幕）
 
 用法: python _bili_subs.py <BV号> [--cid CID] [--out 目录] [--pick ai-zh]
 流程: x/player/v2?bvid=&cid= → data.subtitle.subtitles[]（lan / subtitle_url）
